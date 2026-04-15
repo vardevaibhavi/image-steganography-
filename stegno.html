@@ -1,0 +1,1583 @@
+<!-- templates/index.html -->
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Secure Image Steganography - Final Year Project</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;900&amp;family=Rajdhani:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'orbitron': ['Orbitron', 'monospace'],
+                        'rajdhani': ['Rajdhani', 'sans-serif']
+                    },
+                    colors: {
+                        cyber: {
+                            dark: '#0a0e17',
+                            darker: '#050810',
+                            accent: '#00f0ff',
+                            purple: '#8b5cf6',
+                            pink: '#ec4899',
+                            green: '#10b981'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+  <style>
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(0, 240, 255, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(0, 240, 255, 0.6); }
+        }
+        @keyframes gradient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        @keyframes scan-line {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+        @keyframes typing {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+        @keyframes matrix-rain {
+            0% { transform: translateY(-100%); opacity: 1; }
+            100% { transform: translateY(1000%); opacity: 0; }
+        }
+        @keyframes rotate-border {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .animate-float { animation: float 6s ease-in-out infinite; }
+        .animate-pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+        .animate-gradient { 
+            background-size: 200% 200%;
+            animation: gradient-shift 8s ease infinite;
+        }
+        .glass-card {
+            background: rgba(10, 14, 23, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 240, 255, 0.2);
+        }
+        .glass-card:hover {
+            border-color: rgba(0, 240, 255, 0.5);
+            box-shadow: 0 0 30px rgba(0, 240, 255, 0.2);
+        }
+        .cyber-border {
+            position: relative;
+        }
+        .cyber-border::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            background: linear-gradient(45deg, #00f0ff, #8b5cf6, #ec4899, #00f0ff);
+            border-radius: inherit;
+            z-index: -1;
+            background-size: 400% 400%;
+            animation: gradient-shift 3s ease infinite;
+        }
+        .cyber-border::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: #0a0e17;
+            border-radius: inherit;
+            z-index: -1;
+        }
+        .scan-effect {
+            position: relative;
+            overflow: hidden;
+        }
+        .scan-effect::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00f0ff, transparent);
+            animation: scan-line 2s linear infinite;
+        }
+        .typing-effect {
+            overflow: hidden;
+            white-space: nowrap;
+            border-right: 3px solid #00f0ff;
+            animation: typing 3s steps(40) 1s forwards, blink 0.7s step-end infinite;
+        }
+        .matrix-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .matrix-char {
+            position: absolute;
+            color: rgba(0, 240, 255, 0.15);
+            font-family: 'Orbitron', monospace;
+            font-size: 14px;
+            animation: matrix-rain 10s linear infinite;
+        }
+        .btn-cyber {
+            position: relative;
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.1), rgba(139, 92, 246, 0.1));
+            border: 1px solid rgba(0, 240, 255, 0.5);
+            transition: all 0.3s ease;
+        }
+        .btn-cyber:hover {
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(139, 92, 246, 0.2));
+            border-color: #00f0ff;
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.4), inset 0 0 20px rgba(0, 240, 255, 0.1);
+            transform: translateY(-2px);
+        }
+        .input-cyber {
+            background: rgba(0, 240, 255, 0.05);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+        .input-cyber:focus {
+            outline: none;
+            border-color: #00f0ff;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
+            background: rgba(0, 240, 255, 0.1);
+        }
+        .progress-bar {
+            background: linear-gradient(90deg, #00f0ff, #8b5cf6, #ec4899);
+            background-size: 200% 100%;
+            animation: gradient-shift 2s linear infinite;
+        }
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .toast {
+            padding: 16px 24px;
+            border-radius: 8px;
+            animation: slideIn 0.3s ease, fadeOut 0.3s ease 2.7s forwards;
+            max-width: 350px;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+        .toast-success {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.9), rgba(6, 95, 70, 0.9));
+            border: 1px solid #10b981;
+        }
+        .toast-error {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.9), rgba(127, 29, 29, 0.9));
+            border: 1px solid #ef4444;
+        }
+        .toast-info {
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.9), rgba(0, 100, 120, 0.9));
+            border: 1px solid #00f0ff;
+        }
+        .card-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.5s ease;
+        }
+        .card-3d:hover {
+            transform: perspective(1000px) rotateY(5deg) rotateX(5deg);
+        }
+        .file-drop-zone {
+            border: 2px dashed rgba(0, 240, 255, 0.4);
+            transition: all 0.3s ease;
+        }
+        .file-drop-zone:hover, .file-drop-zone.dragover {
+            border-color: #00f0ff;
+            background: rgba(0, 240, 255, 0.1);
+        }
+        .strength-meter {
+            height: 4px;
+            background: #1a1a2e;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        .strength-fill {
+            height: 100%;
+            transition: width 0.3s ease, background 0.3s ease;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #00f0ff, #8b5cf6);
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after, .nav-link.active::after {
+            width: 100%;
+        }
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(transparent, rgba(0, 240, 255, 0.1), transparent 30%);
+            animation: rotate-border 4s linear infinite;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0e17;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #00f0ff, #8b5cf6);
+            border-radius: 4px;
+        }
+    </style>
+ </head>
+ <body class="h-full bg-cyber-darker text-white font-rajdhani overflow-auto">
+    <!-- Matrix Background -->
+    <div class="matrix-bg" id="matrixBg"></div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Main App Container -->
+    <div class="relative z-10 min-h-full flex flex-col">
+        <!-- Navigation -->
+        <nav class="glass-card sticky top-0 z-50 px-4 sm:px-6 lg:px-8 py-4">
+            <div class="max-w-7xl mx-auto flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-cyber-accent to-cyber-purple flex items-center justify-center animate-pulse-glow">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                        </svg>
+                    </div>
+                    <span class="font-orbitron text-lg sm:text-xl font-bold bg-gradient-to-r from-cyber-accent to-cyber-purple bg-clip-text text-transparent">STEGOCRYPT</span>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <div class="hidden md:flex items-center gap-6">
+                    <button onclick="showPage('home')" class="nav-link relative text-gray-300 hover:text-cyber-accent transition-colors" data-page="home">Home</button>
+                    <button onclick="showPage('encode')" class="nav-link relative text-gray-300 hover:text-cyber-accent transition-colors" data-page="encode">Encode</button>
+                    <button onclick="showPage('decode')" class="nav-link relative text-gray-300 hover:text-cyber-accent transition-colors" data-page="decode">Decode</button>
+                    <button onclick="showPage('dashboard')" class="nav-link relative text-gray-300 hover:text-cyber-accent transition-colors" data-page="dashboard">Dashboard</button>
+                    <button onclick="showPage('about')" class="nav-link relative text-gray-300 hover:text-cyber-accent transition-colors" data-page="about">About</button>
+                </div>
+
+                <!-- User Menu -->
+                <div class="flex items-center gap-4">
+                    <div id="userMenuLoggedOut" class="flex items-center gap-2">
+                        <button onclick="showPage('login')" class="btn-cyber px-4 py-2 rounded-lg text-sm font-medium text-cyber-accent">Login</button>
+                        <button onclick="showPage('register')" class="btn-cyber px-4 py-2 rounded-lg text-sm font-medium bg-gradient-to-r from-cyber-accent/20 to-cyber-purple/20">Register</button>
+                    </div>
+                    <div id="userMenuLoggedIn" class="hidden flex items-center gap-3">
+                        <div class="flex items-center gap-2">
+                            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-cyber-accent to-cyber-purple flex items-center justify-center">
+                                <span id="userInitial" class="font-bold text-sm">U</span>
+                            </div>
+                            <span id="userName" class="text-sm text-gray-300 hidden sm:block">User</span>
+                        </div>
+                        <button onclick="handleLogout()" class="btn-cyber px-3 py-2 rounded-lg text-sm text-red-400 hover:text-red-300">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Mobile Menu Toggle -->
+                    <button onclick="toggleMobileMenu()" class="md:hidden btn-cyber p-2 rounded-lg">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Menu -->
+            <div id="mobileMenu" class="hidden md:hidden mt-4 pt-4 border-t border-cyber-accent/20">
+                <div class="flex flex-col gap-2">
+                    <button onclick="showPage('home'); toggleMobileMenu();" class="text-left px-4 py-2 text-gray-300 hover:text-cyber-accent hover:bg-cyber-accent/10 rounded-lg transition-colors">Home</button>
+                    <button onclick="showPage('encode'); toggleMobileMenu();" class="text-left px-4 py-2 text-gray-300 hover:text-cyber-accent hover:bg-cyber-accent/10 rounded-lg transition-colors">Encode</button>
+                    <button onclick="showPage('decode'); toggleMobileMenu();" class="text-left px-4 py-2 text-gray-300 hover:text-cyber-accent hover:bg-cyber-accent/10 rounded-lg transition-colors">Decode</button>
+                    <button onclick="showPage('dashboard'); toggleMobileMenu();" class="text-left px-4 py-2 text-gray-300 hover:text-cyber-accent hover:bg-cyber-accent/10 rounded-lg transition-colors">Dashboard</button>
+                    <button onclick="showPage('about'); toggleMobileMenu();" class="text-left px-4 py-2 text-gray-300 hover:text-cyber-accent hover:bg-cyber-accent/10 rounded-lg transition-colors">About</button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="flex-1 px-4 sm:px-6 lg:px-8 py-8">
+            <div class="max-w-7xl mx-auto">
+                <!-- Home Page -->
+                <div id="homePage" class="page">
+                    <!-- Hero Section -->
+                    <div class="text-center mb-16">
+                        <div class="inline-block mb-6 animate-float">
+                            <div class="w-24 h-24 mx-auto rounded-2xl bg-gradient-to-br from-cyber-accent via-cyber-purple to-cyber-pink flex items-center justify-center animate-pulse-glow">
+                                <svg class="w-14 h-14" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                </svg>
+                            </div>
+                        </div>
+                        <h1 id="heroTitle" class="font-orbitron text-4xl sm:text-5xl lg:text-6xl font-black mb-4 bg-gradient-to-r from-cyber-accent via-cyber-purple to-cyber-pink bg-clip-text text-transparent animate-gradient">Secure Image Steganography</h1>
+                        <p id="heroSubtitle" class="text-xl sm:text-2xl text-gray-400 max-w-3xl mx-auto mb-8">Hide your secrets within images using military-grade AES-256 encryption and advanced LSB steganography</p>
+                        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                            <button onclick="showPage('encode')" class="btn-cyber px-8 py-4 rounded-xl font-orbitron font-bold text-lg text-cyber-accent group">
+                                <span class="flex items-center gap-2">
+                                    <svg class="w-6 h-6 group-hover:rotate-12 transition-transform" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                    </svg>
+                                    Start Encoding
+                                </span>
+                            </button>
+                            <button onclick="showPage('decode')" class="btn-cyber px-8 py-4 rounded-xl font-orbitron font-bold text-lg text-cyber-purple group">
+                                <span class="flex items-center gap-2">
+                                    <svg class="w-6 h-6 group-hover:rotate-12 transition-transform" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />
+                                    </svg>
+                                    Decode Message
+                                </span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Features Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-16">
+                        <!-- Feature cards... -->
+                    </div>
+                </div>
+
+                <!-- Login Page -->
+                <div id="loginPage" class="page hidden">
+                    <div class="max-w-md mx-auto">
+                        <div class="glass-card rounded-2xl p-8 cyber-border">
+                            <div class="text-center mb-8">
+                                <div class="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br from-cyber-accent to-cyber-purple flex items-center justify-center mb-4 animate-pulse-glow">
+                                    <svg class="w-10 h-10" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+                                    </svg>
+                                </div>
+                                <h2 class="font-orbitron text-3xl font-bold bg-gradient-to-r from-cyber-accent to-cyber-purple bg-clip-text text-transparent">Welcome Back</h2>
+                                <p class="text-gray-400 mt-2">Sign in to access your dashboard</p>
+                            </div>
+                            <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-6">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-300 mb-2">Username</label>
+                                    <input type="text" id="loginUsername" required class="input-cyber w-full px-4 py-3 rounded-lg text-white placeholder-gray-500" placeholder="Enter your username">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-300 mb-2">Password</label>
+                                    <div class="relative">
+                                        <input type="password" id="loginPassword" required class="input-cyber w-full px-4 py-3 rounded-lg text-white placeholder-gray-500 pr-12" placeholder="Enter your password">
+                                        <button type="button" onclick="togglePasswordVisibility('loginPassword', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-cyber-accent">
+                                            <svg class="w-5 h-5 eye-open" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                            </svg>
+                                            <svg class="w-5 h-5 eye-closed hidden" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn-cyber w-full py-4 rounded-lg font-orbitron font-bold text-cyber-accent hover:shadow-lg hover:shadow-cyber-accent/20 transition-all">
+                                    Sign In
+                                </button>
+                            </form>
+                            <div class="mt-6 text-center">
+                                <p class="text-gray-400">Don't have an account? <button onclick="showPage('register')" class="text-cyber-accent hover:text-cyber-purple transition-colors">Register here</button></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Register Page -->
+                <div id="registerPage" class="page hidden">
+                    <div class="max-w-md mx-auto">
+                        <div class="glass-card rounded-2xl p-8 cyber-border">
+                            <div class="text-center mb-8">
+                                <div class="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br from-cyber-purple to-cyber-pink flex items-center justify-center mb-4 animate-pulse-glow">
+                                    <svg class="w-10 h-10" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+                                    </svg>
+                                </div>
+                                <h2 class="font-orbitron text-3xl font-bold bg-gradient-to-r from-cyber-purple to-cyber-pink bg-clip-text text-transparent">Create Account</h2>
+                                <p class="text-gray-400 mt-2">Join and start hiding your secrets</p>
+                            </div>
+                            <form id="registerForm" onsubmit="handleRegister(event)" class="space-y-6">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-300 mb-2">Full Name</label>
+                                    <input type="text" id="registerName" required class="input-cyber w-full px-4 py-3 rounded-lg text-white placeholder-gray-500" placeholder="Enter your full name">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-300 mb-2">Email</label>
+                                    <input type="email" id="registerEmail" required class="input-cyber w-full px-4 py-3 rounded-lg text-white placeholder-gray-500" placeholder="Enter your email">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-300 mb-2">Username</label>
+                                    <input type="text" id="registerUsername" required class="input-cyber w-full px-4 py-3 rounded-lg text-white placeholder-gray-500" placeholder="Choose a username">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-300 mb-2">Password</label>
+                                    <div class="relative">
+                                        <input type="password" id="registerPassword" required oninput="checkPasswordStrength(this.value)" class="input-cyber w-full px-4 py-3 rounded-lg text-white placeholder-gray-500 pr-12" placeholder="Create a strong password">
+                                        <button type="button" onclick="togglePasswordVisibility('registerPassword', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-cyber-accent">
+                                            <svg class="w-5 h-5 eye-open" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                            </svg>
+                                            <svg class="w-5 h-5 eye-closed hidden" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <div class="mt-2">
+                                        <div class="strength-meter">
+                                            <div id="strengthFill" class="strength-fill w-0"></div>
+                                        </div>
+                                        <p id="strengthText" class="text-xs text-gray-500 mt-1">Enter password to check strength</p>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-300 mb-2">Confirm Password</label>
+                                    <input type="password" id="registerConfirmPassword" required class="input-cyber w-full px-4 py-3 rounded-lg text-white placeholder-gray-500" placeholder="Confirm your password">
+                                </div>
+                                <button type="submit" class="btn-cyber w-full py-4 rounded-lg font-orbitron font-bold text-cyber-purple hover:shadow-lg hover:shadow-cyber-purple/20 transition-all">
+                                    Create Account
+                                </button>
+                            </form>
+                            <div class="mt-6 text-center">
+                                <p class="text-gray-400">Already have an account? <button onclick="showPage('login')" class="text-cyber-purple hover:text-cyber-accent transition-colors">Sign in here</button></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Encode Page -->
+                <div id="encodePage" class="page hidden">
+                    <div class="max-w-4xl mx-auto">
+                        <div class="text-center mb-8">
+                            <h2 class="font-orbitron text-4xl font-bold bg-gradient-to-r from-cyber-accent to-cyber-purple bg-clip-text text-transparent mb-2">Encode Message</h2>
+                            <p class="text-gray-400">Hide your secret message inside an image using AES-256 encryption</p>
+                        </div>
+                        <div class="glass-card rounded-2xl p-8">
+                            <form id="encodeForm" onsubmit="handleEncode(event)" class="space-y-6" enctype="multipart/form-data">
+                                <!-- Image Upload -->
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-300 mb-2">
+                                        <span class="flex items-center gap-2">
+                                            <svg class="w-5 h-5 text-cyber-accent" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                            </svg>
+                                            Cover Image (PNG/JPG)
+                                        </span>
+                                    </label>
+                                    <div id="encodeDropZone" class="file-drop-zone rounded-xl p-8 text-center cursor-pointer transition-all" onclick="document.getElementById('encodeImageInput').click()">
+                                        <input type="file" id="encodeImageInput" accept="image/png,image/jpeg" class="hidden" onchange="handleImageSelect(this, 'encode')">
+                                        <div id="encodePreviewContainer" class="hidden">
+                                            <img id="encodeImagePreview" class="max-h-48 mx-auto rounded-lg mb-4">
+                                            <p id="encodeFileName" class="text-cyber-accent font-medium"></p>
+                                            <p id="encodeFileSize" class="text-gray-500 text-sm"></p>
+                                        </div>
+                                        <div id="encodeUploadPrompt">
+                                            <svg class="w-16 h-16 mx-auto text-cyber-accent/50 mb-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                                            </svg>
+                                            <p class="text-gray-400 mb-2">Drag & drop your image here or click to browse</p>
+                                            <p class="text-gray-500 text-sm">Supports PNG and JPG formats</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Secret Message -->
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-300 mb-2">
+                                        <span class="flex items-center gap-2">
+                                            <svg class="w-5 h-5 text-cyber-purple" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+                                            </svg>
+                                            Secret Message
+                                        </span>
+                                    </label>
+                                    <textarea id="encodeMessage" required rows="4" class="input-cyber w-full px-4 py-3 rounded-lg text-white placeholder-gray-500 resize-none" placeholder="Enter your secret message here..."></textarea>
+                                    <div class="flex justify-between mt-2">
+                                        <p class="text-gray-500 text-sm">Message will be encrypted with AES-256</p>
+                                        <p id="charCount" class="text-gray-500 text-sm">0 characters</p>
+                                    </div>
+                                </div>
+
+                                <!-- Password -->
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-300 mb-2">
+                                        <span class="flex items-center gap-2">
+                                            <svg class="w-5 h-5 text-cyber-pink" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                                            </svg>
+                                            Encryption Password
+                                        </span>
+                                    </label>
+                                    <div class="relative">
+                                        <input type="password" id="encodePassword" required class="input-cyber w-full px-4 py-3 rounded-lg text-white placeholder-gray-500 pr-12" placeholder="Enter a strong password">
+                                        <button type="button" onclick="togglePasswordVisibility('encodePassword', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-cyber-accent">
+                                            <svg class="w-5 h-5 eye-open" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                            </svg>
+                                            <svg class="w-5 h-5 eye-closed hidden" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <p class="text-gray-500 text-sm mt-2">⚠️ Remember this password - you'll need it to decode!</p>
+                                </div>
+
+                                <!-- Confirm Password -->
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-300 mb-2">Confirm Password</label>
+                                    <input type="password" id="encodeConfirmPassword" required class="input-cyber w-full px-4 py-3 rounded-lg text-white placeholder-gray-500" placeholder="Confirm your password">
+                                </div>
+
+                                <!-- Progress Bar -->
+                                <div id="encodeProgress" class="hidden">
+                                    <div class="flex justify-between text-sm text-gray-400 mb-2">
+                                        <span>Processing...</span>
+                                        <span id="encodeProgressPercent">0%</span>
+                                    </div>
+                                    <div class="h-2 bg-cyber-dark rounded-full overflow-hidden">
+                                        <div id="encodeProgressBar" class="progress-bar h-full w-0 transition-all duration-300"></div>
+                                    </div>
+                                    <p id="encodeProgressText" class="text-gray-500 text-sm mt-2">Initializing...</p>
+                                </div>
+
+                                <!-- Submit Button -->
+                                <button type="submit" id="encodeBtn" class="btn-cyber w-full py-4 rounded-xl font-orbitron font-bold text-lg text-cyber-accent hover:shadow-lg hover:shadow-cyber-accent/20 transition-all flex items-center justify-center gap-2">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                    </svg>
+                                    <span>Encrypt & Hide Message</span>
+                                </button>
+                            </form>
+
+                            <!-- Result Section -->
+                            <div id="encodeResult" class="hidden mt-8 p-6 rounded-xl bg-cyber-green/10 border border-cyber-green/30">
+                                <div class="flex items-center gap-3 mb-4">
+                                    <div class="w-12 h-12 rounded-full bg-cyber-green/20 flex items-center justify-center">
+                                        <svg class="w-6 h-6 text-cyber-green" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-orbitron font-bold text-cyber-green">Message Hidden Successfully!</h4>
+                                        <p class="text-gray-400 text-sm">Your secret is now safely embedded in the image</p>
+                                    </div>
+                                </div>
+                                <div class="flex flex-col sm:flex-row gap-4">
+                                    <img id="encodedImagePreview" class="max-h-32 rounded-lg">
+                                    <div class="flex-1">
+                                        <p class="text-gray-300 mb-4">The encoded image looks identical to the original, but contains your encrypted secret message.</p>
+                                        <button onclick="downloadEncodedImage()" class="btn-cyber px-6 py-3 rounded-lg font-medium text-cyber-green flex items-center gap-2">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                                            </svg>
+                                            Download Encoded Image
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Decode Page -->
+                <div id="decodePage" class="page hidden">
+                    <div class="max-w-4xl mx-auto">
+                        <div class="text-center mb-8">
+                            <h2 class="font-orbitron text-4xl font-bold bg-gradient-to-r from-cyber-purple to-cyber-pink bg-clip-text text-transparent mb-2">Decode Message</h2>
+                            <p class="text-gray-400">Extract and decrypt the hidden message from an encoded image</p>
+                        </div>
+                        <div class="glass-card rounded-2xl p-8">
+                            <form id="decodeForm" onsubmit="handleDecode(event)" class="space-y-6" enctype="multipart/form-data">
+                                <!-- Image Upload -->
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-300 mb-2">
+                                        <span class="flex items-center gap-2">
+                                            <svg class="w-5 h-5 text-cyber-purple" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                            </svg>
+                                            Encoded Image
+                                        </span>
+                                    </label>
+                                    <div id="decodeDropZone" class="file-drop-zone rounded-xl p-8 text-center cursor-pointer transition-all" onclick="document.getElementById('decodeImageInput').click()">
+                                        <input type="file" id="decodeImageInput" accept="image/png,image/jpeg" class="hidden" onchange="handleImageSelect(this, 'decode')">
+                                        <div id="decodePreviewContainer" class="hidden">
+                                            <img id="decodeImagePreview" class="max-h-48 mx-auto rounded-lg mb-4">
+                                            <p id="decodeFileName" class="text-cyber-purple font-medium"></p>
+                                            <p id="decodeFileSize" class="text-gray-500 text-sm"></p>
+                                        </div>
+                                        <div id="decodeUploadPrompt">
+                                            <svg class="w-16 h-16 mx-auto text-cyber-purple/50 mb-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                                            </svg>
+                                            <p class="text-gray-400 mb-2">Drag & drop encoded image here or click to browse</p>
+                                            <p class="text-gray-500 text-sm">Upload the image containing hidden message</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Password -->
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-300 mb-2">
+                                        <span class="flex items-center gap-2">
+                                            <svg class="w-5 h-5 text-cyber-pink" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                                            </svg>
+                                            Decryption Password
+                                        </span>
+                                    </label>
+                                    <div class="relative">
+                                        <input type="password" id="decodePassword" required class="input-cyber w-full px-4 py-3 rounded-lg text-white placeholder-gray-500 pr-12" placeholder="Enter the password used during encoding">
+                                        <button type="button" onclick="togglePasswordVisibility('decodePassword', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-cyber-accent">
+                                            <svg class="w-5 h-5 eye-open" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                            </svg>
+                                            <svg class="w-5 h-5 eye-closed hidden" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Progress Bar -->
+                                <div id="decodeProgress" class="hidden">
+                                    <div class="flex justify-between text-sm text-gray-400 mb-2">
+                                        <span>Extracting...</span>
+                                        <span id="decodeProgressPercent">0%</span>
+                                    </div>
+                                    <div class="h-2 bg-cyber-dark rounded-full overflow-hidden">
+                                        <div id="decodeProgressBar" class="progress-bar h-full w-0 transition-all duration-300"></div>
+                                    </div>
+                                    <p id="decodeProgressText" class="text-gray-500 text-sm mt-2">Initializing...</p>
+                                </div>
+
+                                <!-- Submit Button -->
+                                <button type="submit" id="decodeBtn" class="btn-cyber w-full py-4 rounded-xl font-orbitron font-bold text-lg text-cyber-purple hover:shadow-lg hover:shadow-cyber-purple/20 transition-all flex items-center justify-center gap-2">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />
+                                    </svg>
+                                    <span>Extract & Decrypt Message</span>
+                                </button>
+                            </form>
+
+                            <!-- Result Section -->
+                            <div id="decodeResult" class="hidden mt-8 p-6 rounded-xl bg-cyber-purple/10 border border-cyber-purple/30">
+                                <div class="flex items-center gap-3 mb-4">
+                                    <div class="w-12 h-12 rounded-full bg-cyber-purple/20 flex items-center justify-center">
+                                        <svg class="w-6 h-6 text-cyber-purple" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-orbitron font-bold text-cyber-purple">Message Decrypted Successfully!</h4>
+                                        <p class="text-gray-400 text-sm">The hidden message has been revealed</p>
+                                    </div>
+                                </div>
+                                <div class="bg-cyber-dark/50 rounded-lg p-4 border border-cyber-purple/20">
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="text-gray-400 text-sm">Decrypted Message:</span>
+                                        <button onclick="copyDecodedMessage()" class="text-cyber-accent hover:text-cyber-purple text-sm flex items-center gap-1">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                                            </svg>
+                                            Copy
+                                        </button>
+                                    </div>
+                                    <p id="decodedMessage" class="text-white text-lg font-medium break-words"></p>
+                                </div>
+                            </div>
+
+                            <!-- Error Section -->
+                            <div id="decodeError" class="hidden mt-8 p-6 rounded-xl bg-red-500/10 border border-red-500/30">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-12 h-12 rounded-full bg-red-500/20 flex items-center justify-center">
+                                        <svg class="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-orbitron font-bold text-red-500">Decryption Failed</h4>
+                                        <p id="decodeErrorText" class="text-gray-400 text-sm">Invalid password or image doesn't contain hidden data</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dashboard Page -->
+                <div id="dashboardPage" class="page hidden">
+                    <div class="mb-8">
+                        <h2 class="font-orbitron text-4xl font-bold bg-gradient-to-r from-cyber-accent via-cyber-purple to-cyber-pink bg-clip-text text-transparent mb-2">Dashboard</h2>
+                        <p class="text-gray-400">Monitor your steganography activities and statistics</p>
+                    </div>
+
+                    <!-- User Profile Card -->
+                    <div class="glass-card rounded-2xl p-6 mb-8">
+                        <div class="flex flex-col sm:flex-row items-center gap-6">
+                            <div class="w-24 h-24 rounded-2xl bg-gradient-to-br from-cyber-accent via-cyber-purple to-cyber-pink flex items-center justify-center animate-pulse-glow">
+                                <span id="profileInitial" class="font-orbitron text-4xl font-bold">U</span>
+                            </div>
+                            <div class="text-center sm:text-left">
+                                <h3 id="profileName" class="font-orbitron text-2xl font-bold text-white">User</h3>
+                                <p id="profileEmail" class="text-gray-400">user@example.com</p>
+                                <p class="text-gray-500 text-sm mt-1">Member since <span id="memberSince">2024</span></p>
+                            </div>
+                            <div class="sm:ml-auto flex gap-2">
+                                <span class="px-3 py-1 rounded-full bg-cyber-accent/20 text-cyber-accent text-sm font-medium">Active</span>
+                                <span class="px-3 py-1 rounded-full bg-cyber-purple/20 text-cyber-purple text-sm font-medium">Pro User</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stats Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                        <div class="stat-card rounded-2xl overflow-hidden relative">
+                            <div class="stat-card-inner bg-cyber-darker/95 p-6 relative z-10">
+                                <div class="flex items-center justify-between mb-4">
+                                    <div class="w-12 h-12 rounded-xl bg-cyber-accent/20 flex items-center justify-center">
+                                        <svg class="w-6 h-6 text-cyber-accent" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                        </svg>
+                                    </div>
+                                    <span class="text-cyber-green text-sm">+12%</span>
+                                </div>
+                                <p class="text-gray-400 text-sm">Total Encodes</p>
+                                <p id="statEncodes" class="font-orbitron text-3xl font-bold text-white">0</p>
+                            </div>
+                        </div>
+                        <!-- Other stat cards... -->
+                    </div>
+
+                    <!-- Activity Log -->
+                    <div class="glass-card rounded-2xl p-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="font-orbitron text-xl font-bold text-white">Activity Log</h3>
+                            <button onclick="clearActivityLog()" class="btn-cyber px-4 py-2 rounded-lg text-sm text-red-400 hover:text-red-300">
+                                Clear Log
+                            </button>
+                        </div>
+                        <div id="activityLog" class="space-y-4 max-h-96 overflow-y-auto">
+                            <p class="text-gray-500 text-center py-8">No activity yet. Start encoding or decoding to see your history.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- About Page -->
+                <div id="aboutPage" class="page hidden">
+                    <div class="max-w-4xl mx-auto">
+                        <div class="text-center mb-12">
+                            <h2 class="font-orbitron text-4xl font-bold bg-gradient-to-r from-cyber-accent via-cyber-purple to-cyber-pink bg-clip-text text-transparent mb-4">About This Project</h2>
+                            
+                        </div>
+                        <div class="glass-card rounded-2xl p-8 mb-8">
+                            <h3 class="font-orbitron text-2xl font-bold text-cyber-accent mb-4">Secure Data Hiding Using Advanced Image Steganography</h3>
+                            <p class="text-gray-300 leading-relaxed mb-6">This project demonstrates the implementation of a secure data hiding system that combines <strong class="text-cyber-purple">AES-256 encryption</strong> with <strong class="text-cyber-pink">LSB (Least Significant Bit) steganography</strong> to provide a two-layer security mechanism for hiding sensitive information within digital images.</p>
+                            <p class="text-gray-300 leading-relaxed">The system ensures that even if the steganographic content is detected, the underlying message remains encrypted and secure, requiring the correct password for decryption.</p>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                            <div class="glass-card rounded-2xl p-6">
+                                <h4 class="font-orbitron text-xl font-bold text-cyber-purple mb-4">🔐 Security Features</h4>
+                                <ul class="space-y-3 text-gray-300">
+                                    <li class="flex items-start gap-2">
+                                        <svg class="w-5 h-5 text-cyber-green mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                        </svg>
+                                        AES-256 bit encryption (Military Grade)
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <svg class="w-5 h-5 text-cyber-green mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                        </svg>
+                                        Password-based key derivation (PBKDF2)
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <svg class="w-5 h-5 text-cyber-green mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                        </svg>
+                                        LSB steganography for imperceptible hiding
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <svg class="w-5 h-5 text-cyber-green mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                        </svg>
+                                        No plain text storage
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <svg class="w-5 h-5 text-cyber-green mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                        </svg>
+                                        Input validation and error handling
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="glass-card rounded-2xl p-6">
+                                <h4 class="font-orbitron text-xl font-bold text-cyber-pink mb-4">💻 Technologies Used</h4>
+                                <ul class="space-y-3 text-gray-300">
+                                    <li class="flex items-start gap-2">
+                                        <svg class="w-5 h-5 text-cyber-accent mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                                        </svg>
+                                        Python Flask (Backend Framework)
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <svg class="w-5 h-5 text-cyber-accent mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                                        </svg>
+                                        PyCryptodome (AES Encryption)
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <svg class="w-5 h-5 text-cyber-accent mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                                        </svg>
+                                        Pillow (Image Processing)
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <svg class="w-5 h-5 text-cyber-accent mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                                        </svg>
+                                        HTML5, CSS3, JavaScript (Frontend)
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <svg class="w-5 h-5 text-cyber-accent mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                                        </svg>
+                                        Tailwind CSS (Modern Styling)
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="glass-card rounded-2xl p-8 mb-8">
+                            <h4 class="font-orbitron text-xl font-bold text-cyber-green mb-4">📋 How LSB Steganography Works</h4>
+                            <div class="space-y-4 text-gray-300">
+                                <p>The LSB (Least Significant Bit) technique modifies the least significant bits of pixel values to embed hidden data:</p>
+                                <div class="bg-cyber-dark/50 rounded-lg p-4 font-mono text-sm">
+                                    <p class="text-cyber-accent">Original Pixel: R=11010010, G=10101010, B=11001100</p>
+                                    <p class="text-cyber-purple">Message Bits: 1, 0, 1</p>
+                                    <p class="text-cyber-pink">Modified Pixel: R=1101001<span class="text-cyber-green">1</span>, G=1010101<span class="text-cyber-green">0</span>, B=1100110<span class="text-cyber-green">1</span></p>
+                                </div>
+                                <p>This modification is imperceptible to the human eye as it only changes the color values by ±1.</p>
+                            </div>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="glass-card mt-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="max-w-7xl mx-auto text-center">
+                <p class="text-gray-400 text-sm">© 2026 Secure Image Steganography </p>
+                <p class="text-gray-500 text-xs mt-2">Built with Python Flask, AES-256 Encryption & LSB Steganography</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // =====================================================
+        // CONFIGURATION AND STATE MANAGEMENT
+        // =====================================================
+        
+        const API_BASE_URL = '';  // Empty for relative URLs
+        
+        let currentUser = null;
+        let activityData = [];
+        let encodeImageFile = null;
+        let decodeImageFile = null;
+        let encodedImageData = null;
+
+        // =====================================================
+        // NAVIGATION FUNCTIONS
+        // =====================================================
+        
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.add('hidden');
+            });
+            
+            const targetPage = document.getElementById(pageId + 'Page');
+            if (targetPage) {
+                targetPage.classList.remove('hidden');
+            }
+            
+            document.querySelectorAll('[data-page]').forEach(link => {
+                link.classList.remove('active', 'text-cyber-accent');
+                link.classList.add('text-gray-300');
+                if (link.dataset.page === pageId) {
+                    link.classList.add('active', 'text-cyber-accent');
+                    link.classList.remove('text-gray-300');
+                }
+            });
+            
+            if (['encode', 'decode', 'dashboard'].includes(pageId) && !currentUser) {
+                showToast('Please login to access this feature', 'info');
+                showPage('login');
+            }
+            
+            if (pageId === 'dashboard' && currentUser) {
+                loadUserActivities();
+            }
+        }
+        
+        function toggleMobileMenu() {
+            document.getElementById('mobileMenu').classList.toggle('hidden');
+        }
+
+        // =====================================================
+        // AUTHENTICATION FUNCTIONS
+        // =====================================================
+        
+        async function handleLogin(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            
+            if (!username || !password) {
+                showToast('Please fill in all fields', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch(API_BASE_URL + '/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    currentUser = data.user;
+                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                    updateUserUI();
+                    showToast('Login successful! Welcome back, ' + currentUser.name, 'success');
+                    showPage('dashboard');
+                } else {
+                    showToast(data.message || 'Login failed', 'error');
+                }
+            } catch (error) {
+                showToast('Connection error. Please try again.', 'error');
+            }
+        }
+        
+        async function handleRegister(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('registerName').value.trim();
+            const email = document.getElementById('registerEmail').value.trim();
+            const username = document.getElementById('registerUsername').value.trim();
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('registerConfirmPassword').value;
+            
+            if (!name || !email || !username || !password || !confirmPassword) {
+                showToast('Please fill in all fields', 'error');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                showToast('Passwords do not match', 'error');
+                return;
+            }
+            
+            if (password.length < 8) {
+                showToast('Password must be at least 8 characters', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch(API_BASE_URL + '/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, username, password })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    currentUser = data.user;
+                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                    updateUserUI();
+                    showToast('Account created successfully! Welcome, ' + name, 'success');
+                    showPage('dashboard');
+                } else {
+                    showToast(data.message || 'Registration failed', 'error');
+                }
+            } catch (error) {
+                showToast('Connection error. Please try again.', 'error');
+            }
+        }
+        
+        function handleLogout() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            updateUserUI();
+            showToast('Logged out successfully', 'info');
+            showPage('home');
+        }
+        
+        function updateUserUI() {
+            const loggedOut = document.getElementById('userMenuLoggedOut');
+            const loggedIn = document.getElementById('userMenuLoggedIn');
+            const userInitial = document.getElementById('userInitial');
+            const userName = document.getElementById('userName');
+            const profileInitial = document.getElementById('profileInitial');
+            const profileName = document.getElementById('profileName');
+            const profileEmail = document.getElementById('profileEmail');
+            const memberSince = document.getElementById('memberSince');
+            
+            if (currentUser) {
+                loggedOut.classList.add('hidden');
+                loggedIn.classList.remove('hidden');
+                loggedIn.classList.add('flex');
+                
+                const initial = currentUser.name.charAt(0).toUpperCase();
+                userInitial.textContent = initial;
+                userName.textContent = currentUser.name;
+                
+                if (profileInitial) profileInitial.textContent = initial;
+                if (profileName) profileName.textContent = currentUser.name;
+                if (profileEmail) profileEmail.textContent = currentUser.email;
+                if (memberSince) {
+                    const date = new Date(currentUser.joined);
+                    memberSince.textContent = date.toLocaleDateString('en-US', { year: 'numeric', month: 'long' });
+                }
+            } else {
+                loggedOut.classList.remove('hidden');
+                loggedIn.classList.add('hidden');
+            }
+        }
+
+        // =====================================================
+        // IMAGE HANDLING
+        // =====================================================
+        
+        function handleImageSelect(input, type) {
+            const file = input.files[0];
+            if (!file) return;
+            
+            if (!file.type.match(/image\/(png|jpeg|jpg)/)) {
+                showToast('Please select a PNG or JPG image', 'error');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const preview = document.getElementById(type + 'ImagePreview');
+                const previewContainer = document.getElementById(type + 'PreviewContainer');
+                const uploadPrompt = document.getElementById(type + 'UploadPrompt');
+                const fileName = document.getElementById(type + 'FileName');
+                const fileSize = document.getElementById(type + 'FileSize');
+                
+                preview.src = e.target.result;
+                fileName.textContent = file.name;
+                fileSize.textContent = formatFileSize(file.size);
+                
+                previewContainer.classList.remove('hidden');
+                uploadPrompt.classList.add('hidden');
+                
+                if (type === 'encode') {
+                    encodeImageFile = file;
+                } else {
+                    decodeImageFile = file;
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        // =====================================================
+        // ENCODE/DECODE HANDLERS
+        // =====================================================
+        
+        async function handleEncode(event) {
+            event.preventDefault();
+            
+            if (!currentUser) {
+                showToast('Please login to encode messages', 'error');
+                showPage('login');
+                return;
+            }
+            
+            if (!encodeImageFile) {
+                showToast('Please select an image first', 'error');
+                return;
+            }
+            
+            const message = document.getElementById('encodeMessage').value.trim();
+            const password = document.getElementById('encodePassword').value;
+            const confirmPassword = document.getElementById('encodeConfirmPassword').value;
+            
+            if (!message) {
+                showToast('Please enter a secret message', 'error');
+                return;
+            }
+            
+            if (!password) {
+                showToast('Please enter an encryption password', 'error');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                showToast('Passwords do not match', 'error');
+                return;
+            }
+            
+            const progressContainer = document.getElementById('encodeProgress');
+            const progressBar = document.getElementById('encodeProgressBar');
+            const progressPercent = document.getElementById('encodeProgressPercent');
+            const progressText = document.getElementById('encodeProgressText');
+            const encodeBtn = document.getElementById('encodeBtn');
+            const resultContainer = document.getElementById('encodeResult');
+            
+            progressContainer.classList.remove('hidden');
+            resultContainer.classList.add('hidden');
+            encodeBtn.disabled = true;
+            
+            try {
+                const formData = new FormData();
+                formData.append('message', message);
+                formData.append('password', password);
+                formData.append('image', encodeImageFile);
+                formData.append('username', currentUser.username);
+                
+                updateProgress(progressBar, progressPercent, progressText, 30, 'Uploading and encrypting...');
+                
+                const response = await fetch(API_BASE_URL + '/api/encode', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.message || 'Encoding failed');
+                }
+                
+                updateProgress(progressBar, progressPercent, progressText, 80, 'Processing complete...');
+                
+                const blob = await response.blob();
+                encodedImageData = URL.createObjectURL(blob);
+                
+                updateProgress(progressBar, progressPercent, progressText, 100, 'Success!');
+                
+                setTimeout(() => {
+                    progressContainer.classList.add('hidden');
+                    resultContainer.classList.remove('hidden');
+                    document.getElementById('encodedImagePreview').src = encodedImageData;
+                    encodeBtn.disabled = false;
+                    loadUserActivities();
+                    showToast('Message encrypted and hidden successfully!', 'success');
+                }, 500);
+                
+            } catch (error) {
+                progressContainer.classList.add('hidden');
+                encodeBtn.disabled = false;
+                showToast(error.message, 'error');
+            }
+        }
+        
+        async function handleDecode(event) {
+            event.preventDefault();
+            
+            if (!currentUser) {
+                showToast('Please login to decode messages', 'error');
+                showPage('login');
+                return;
+            }
+            
+            if (!decodeImageFile) {
+                showToast('Please select an encoded image first', 'error');
+                return;
+            }
+            
+            const password = document.getElementById('decodePassword').value;
+            
+            if (!password) {
+                showToast('Please enter the decryption password', 'error');
+                return;
+            }
+            
+            const progressContainer = document.getElementById('decodeProgress');
+            const progressBar = document.getElementById('decodeProgressBar');
+            const progressPercent = document.getElementById('decodeProgressPercent');
+            const progressText = document.getElementById('decodeProgressText');
+            const decodeBtn = document.getElementById('decodeBtn');
+            const resultContainer = document.getElementById('decodeResult');
+            const errorContainer = document.getElementById('decodeError');
+            
+            progressContainer.classList.remove('hidden');
+            resultContainer.classList.add('hidden');
+            errorContainer.classList.add('hidden');
+            decodeBtn.disabled = true;
+            
+            try {
+                const formData = new FormData();
+                formData.append('password', password);
+                formData.append('image', decodeImageFile);
+                formData.append('username', currentUser.username);
+                
+                updateProgress(progressBar, progressPercent, progressText, 30, 'Uploading image...');
+                
+                const response = await fetch(API_BASE_URL + '/api/decode', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (!data.success) {
+                    throw new Error(data.message || 'Decoding failed');
+                }
+                
+                updateProgress(progressBar, progressPercent, progressText, 80, 'Extracting message...');
+                
+                setTimeout(() => {
+                    progressContainer.classList.add('hidden');
+                    resultContainer.classList.remove('hidden');
+                    document.getElementById('decodedMessage').textContent = data.message;
+                    decodeBtn.disabled = false;
+                    loadUserActivities();
+                    showToast('Message decrypted successfully!', 'success');
+                }, 500);
+                
+            } catch (error) {
+                setTimeout(() => {
+                    progressContainer.classList.add('hidden');
+                    errorContainer.classList.remove('hidden');
+                    document.getElementById('decodeErrorText').textContent = error.message;
+                    decodeBtn.disabled = false;
+                    loadUserActivities();
+                    showToast('Decryption failed: ' + error.message, 'error');
+                }, 500);
+            }
+        }
+        
+        function updateProgress(bar, percent, text, value, message) {
+            bar.style.width = value + '%';
+            percent.textContent = value + '%';
+            text.textContent = message;
+        }
+        
+        function downloadEncodedImage() {
+            if (!encodedImageData) {
+                showToast('No encoded image available', 'error');
+                return;
+            }
+            
+            const link = document.createElement('a');
+            link.download = 'encoded_image_' + Date.now() + '.png';
+            link.href = encodedImageData;
+            link.click();
+            
+            showToast('Image downloaded successfully!', 'success');
+        }
+        
+        function copyDecodedMessage() {
+            const message = document.getElementById('decodedMessage').textContent;
+            navigator.clipboard.writeText(message).then(() => {
+                showToast('Message copied to clipboard!', 'success');
+            });
+        }
+
+        // =====================================================
+        // ACTIVITY FUNCTIONS
+        // =====================================================
+        
+        async function loadUserActivities() {
+            if (!currentUser) return;
+            
+            try {
+                const response = await fetch(API_BASE_URL + '/api/activities?username=' + encodeURIComponent(currentUser.username));
+                const data = await response.json();
+                
+                if (data.success) {
+                    activityData = data.activities;
+                    updateDashboard();
+                }
+            } catch (error) {
+                console.error('Failed to load activities:', error);
+            }
+        }
+        
+        async function clearActivityLog() {
+            if (!currentUser) return;
+            
+            try {
+                const response = await fetch(API_BASE_URL + '/api/clear-activities', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: currentUser.username })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    activityData = [];
+                    updateDashboard();
+                    showToast('Activity log cleared', 'success');
+                }
+            } catch (error) {
+                showToast('Failed to clear log', 'error');
+            }
+        }
+        
+        function updateDashboard() {
+            const userActivities = activityData.filter(a => a.user === currentUser?.username);
+            
+            const encodes = userActivities.filter(a => a.type === 'encode').length;
+            const decodes = userActivities.filter(a => a.type === 'decode').length;
+            const successful = userActivities.filter(a => a.status === 'success').length;
+            const total = userActivities.length;
+            
+            document.getElementById('statEncodes').textContent = encodes;
+            document.getElementById('statDecodes').textContent = decodes;
+            document.getElementById('statTotal').textContent = total;
+            document.getElementById('statSuccess').textContent = total > 0 ? Math.round((successful / total) * 100) + '%' : '100%';
+            
+            const logContainer = document.getElementById('activityLog');
+            
+            if (userActivities.length === 0) {
+                logContainer.innerHTML = '<p class="text-gray-500 text-center py-8">No activity yet. Start encoding or decoding to see your history.</p>';
+                return;
+            }
+            
+            const sortedActivities = [...userActivities].sort((a, b) => 
+                new Date(b.timestamp) - new Date(a.timestamp)
+            );
+            
+            logContainer.innerHTML = sortedActivities.map(activity => {
+                const date = new Date(activity.timestamp);
+                const isEncode = activity.type === 'encode';
+                const isSuccess = activity.status === 'success';
+                
+                return `
+                    <div class="flex items-center gap-4 p-4 rounded-xl bg-cyber-dark/50 border border-cyber-accent/10 hover:border-cyber-accent/30 transition-colors">
+                        <div class="w-10 h-10 rounded-lg ${isEncode ? 'bg-cyber-accent/20' : 'bg-cyber-purple/20'} flex items-center justify-center flex-shrink-0">
+                            ${isEncode ? `
+                                <svg class="w-5 h-5 text-cyber-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                                </svg>
+                            ` : `
+                                <svg class="w-5 h-5 text-cyber-purple" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"/>
+                                </svg>
+                            `}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="font-medium text-white truncate">${activity.type.charAt(0).toUpperCase() + activity.type.slice(1)}: ${activity.filename}</p>
+                            <p class="text-gray-500 text-sm">${date.toLocaleString()}</p>
+                        </div>
+                        <span class="px-3 py-1 rounded-full text-xs font-medium ${isSuccess ? 'bg-cyber-green/20 text-cyber-green' : 'bg-red-500/20 text-red-500'}">
+                            ${activity.status}
+                        </span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =====================================================
+        // UI UTILITIES
+        // =====================================================
+        
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type} text-white font-medium`;
+            toast.innerHTML = `
+                <div class="flex items-center gap-3">
+                    ${type === 'success' ? `
+                        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                    ` : type === 'error' ? `
+                        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    ` : `
+                        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    `}
+                    <span>${message}</span>
+                </div>
+            `;
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+        
+        function togglePasswordVisibility(inputId, button) {
+            const input = document.getElementById(inputId);
+            const eyeOpen = button.querySelector('.eye-open');
+            const eyeClosed = button.querySelector('.eye-closed');
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                eyeOpen.classList.add('hidden');
+                eyeClosed.classList.remove('hidden');
+            } else {
+                input.type = 'password';
+                eyeOpen.classList.remove('hidden');
+                eyeClosed.classList.add('hidden');
+            }
+        }
+        
+        function checkPasswordStrength(password) {
+            const strengthFill = document.getElementById('strengthFill');
+            const strengthText = document.getElementById('strengthText');
+            
+            let strength = 0;
+            let text = '';
+            let color = '';
+            
+            if (password.length >= 8) strength++;
+            if (password.length >= 12) strength++;
+            if (/[a-z]/.test(password) && /[A-Z]/.test(password)) strength++;
+            if (/[0-9]/.test(password)) strength++;
+            if (/[^a-zA-Z0-9]/.test(password)) strength++;
+            
+            switch (strength) {
+                case 0:
+                case 1:
+                    text = 'Very Weak';
+                    color = '#ef4444';
+                    break;
+                case 2:
+                    text = 'Weak';
+                    color = '#f97316';
+                    break;
+                case 3:
+                    text = 'Fair';
+                    color = '#eab308';
+                    break;
+                case 4:
+                    text = 'Strong';
+                    color = '#22c55e';
+                    break;
+                case 5:
+                    text = 'Very Strong';
+                    color = '#10b981';
+                    break;
+            }
+            
+            strengthFill.style.width = (strength * 20) + '%';
+            strengthFill.style.background = color;
+            strengthText.textContent = text;
+            strengthText.style.color = color;
+        }
+        
+        function setupDragDrop(dropZoneId, inputId, type) {
+            const dropZone = document.getElementById(dropZoneId);
+            if (!dropZone) return;
+            
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                dropZone.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                });
+            });
+            
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropZone.addEventListener(eventName, () => {
+                    dropZone.classList.add('dragover');
+                });
+            });
+            
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropZone.addEventListener(eventName, () => {
+                    dropZone.classList.remove('dragover');
+                });
+            });
+            
+            dropZone.addEventListener('drop', (e) => {
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    const input = document.getElementById(inputId);
+                    input.files = files;
+                    handleImageSelect(input, type);
+                }
+            });
+        }
+        
+        function createMatrixRain() {
+            const matrixBg = document.getElementById('matrixBg');
+            if (!matrixBg) return;
+            
+            const chars = '01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン';
+            
+            for (let i = 0; i < 50; i++) {
+                const char = document.createElement('span');
+                char.className = 'matrix-char';
+                char.textContent = chars[Math.floor(Math.random() * chars.length)];
+                char.style.left = Math.random() * 100 + '%';
+                char.style.animationDelay = Math.random() * 10 + 's';
+                char.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                matrixBg.appendChild(char);
+            }
+        }
+
+        // =====================================================
+        // INITIALIZATION
+        // =====================================================
+        
+        document.getElementById('encodeMessage')?.addEventListener('input', function() {
+            document.getElementById('charCount').textContent = this.value.length + ' characters';
+        });
+        
+        async function initialize() {
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                updateUserUI();
+            }
+            
+            setupDragDrop('encodeDropZone', 'encodeImageInput', 'encode');
+            setupDragDrop('decodeDropZone', 'decodeImageInput', 'decode');
+            createMatrixRain();
+            showPage('home');
+        }
+        
+        initialize();
+    </script>
+ </body>
+</html>
